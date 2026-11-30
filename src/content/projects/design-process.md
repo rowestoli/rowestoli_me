@@ -26,12 +26,12 @@ Product decisions start with understanding how people actually use something, so
 Birds Landing is a hunting and clay shooting club in Northern California. Its website was hard to use: the menus were unreadable on desktop, the page never pointed people to booking, and every page had a different layout. This one was my project from start to finish.
 
 <figure>
-  <img src="/projects/design/birds-before.webp" alt="The original Birds Landing home page: a small logo, a faded orange banner and a lone photo of the clubhouse." loading="lazy" />
+  <img width="1280" height="654" src="/projects/design/birds-before.webp" alt="The original Birds Landing home page: a small logo, a faded orange banner and a lone photo of the clubhouse." loading="lazy" />
   <figcaption>Before: no clear next step, low contrast and a layout that broke on phones.</figcaption>
 </figure>
 
 <figure>
-  <img src="/projects/design/birds-after.webp" alt="The redesigned home page: a clean header with the club's address and hours, a solid orange navigation bar and a Reserve button over a map of the grounds." loading="lazy" />
+  <img width="1280" height="653" src="/projects/design/birds-after.webp" alt="The redesigned home page: a clean header with the club's address and hours, a solid orange navigation bar and a Reserve button over a map of the grounds." loading="lazy" />
   <figcaption>After: booking is the first thing you see, and the navigation reads at every size.</figcaption>
 </figure>
 
@@ -41,12 +41,12 @@ Birds Landing is a hunting and clay shooting club in Northern California. Its we
 - **Built it, not just mocked it.** I coded it in HTML and CSS with Flexbox, breakpoints at 480, 767, 1024 and 1920 pixels, semantic markup and a hamburger menu on phones. [Try the live redesign](/design/birds-landing/), and resize the window to watch it adapt.
 
 <figure>
-  <img src="/projects/design/birds-styleguide.webp" alt="Style guide with the orange and green palette, the two typefaces, button states and the club's logos." loading="lazy" />
+  <img width="1280" height="985" src="/projects/design/birds-styleguide.webp" alt="Style guide with the orange and green palette, the two typefaces, button states and the club's logos." loading="lazy" />
   <figcaption>The style guide that kept every page consistent.</figcaption>
 </figure>
 
 <figure>
-  <img src="/projects/design/birds-mocks.webp" alt="The redesign at phone, tablet and laptop widths, each showing the Reserve button and opening hours near the top." loading="lazy" />
+  <img width="1400" height="604" src="/projects/design/birds-mocks.webp" alt="The redesign at phone, tablet and laptop widths, each showing the Reserve button and opening hours near the top." loading="lazy" />
   <figcaption>Phone (375 px), tablet (768 px) and desktop (1024 px and up).</figcaption>
 </figure>
 
@@ -59,12 +59,12 @@ TamLabs is a startup building an AI copilot that lives inside Word. Working on a
 - **Planned the usability test around real tasks.** Seven tasks, from "change every 'clients' to 'customers'" to "undo an edit you didn't like," each paired with what to measure: completion, accuracy and whether people would trust the edit in a real document.
 
 <figure>
-  <img src="/projects/design/tamlabs-sketches.webp" alt="Three hand sketches: a welcome screen with login and sign-up buttons, a Connect your Microsoft 365 screen, and the assistant panel beside a document." loading="lazy" />
+  <img width="1600" height="385" src="/projects/design/tamlabs-sketches.webp" alt="Three hand sketches: a welcome screen with login and sign-up buttons, a Connect your Microsoft 365 screen, and the assistant panel beside a document." loading="lazy" />
   <figcaption>My sketches: sign-in, Microsoft 365 connection and the assistant panel.</figcaption>
 </figure>
 
 <figure>
-  <img src="/projects/design/tamlabs-wireframes.webp" alt="Three grayscale wireframes for login, the copilot panel next to an example document, and settings." loading="lazy" />
+  <img width="1600" height="378" src="/projects/design/tamlabs-wireframes.webp" alt="Three grayscale wireframes for login, the copilot panel next to an example document, and settings." loading="lazy" />
   <figcaption>The team's merged wireframes.</figcaption>
 </figure>
 
@@ -77,12 +77,12 @@ Brown's main dining hall has students drop their dishes along one long, ordered 
 - **Who it fails:** three personas captured the range, from a student racing to class to one with time to spare. A storyboard followed the rushed student through every misstep.
 
 <figure>
-  <img src="/projects/design/dishline-model.webp" alt="Annotated diagram of the dish line, from trash and recycling bins through compost to the plate and cup drop." loading="lazy" />
+  <img width="1600" height="437" src="/projects/design/dishline-model.webp" alt="Annotated diagram of the dish line, from trash and recycling bins through compost to the plate and cup drop." loading="lazy" />
   <figcaption>The line as students meet it, annotated with what goes wrong where.</figcaption>
 </figure>
 
 <figure>
-  <img src="/projects/design/dishline-storyboard.webp" alt="Eight-panel hand-drawn storyboard of a student rushing through the dish line, cutting the queue and spilling a cup." loading="lazy" />
+  <img width="1400" height="1083" src="/projects/design/dishline-storyboard.webp" alt="Eight-panel hand-drawn storyboard of a student rushing through the dish line, cutting the queue and spilling a cup." loading="lazy" />
   <figcaption>Storyboard: five minutes until class, and a line in the way.</figcaption>
 </figure>
 
@@ -91,7 +91,7 @@ Brown's main dining hall has students drop their dishes along one long, ordered 
 I compared the dropdown menus on Amazon, Spotify and Brown's course catalog, then mapped how each behaves for mouse users and keyboard users. Amazon's account menu opens when you hover, but pressing Enter on it jumps to a separate page, so keyboard users never get the menu at all. My revision opens the menu in place, highlights it on hover without opening it, and closes it with Escape.
 
 <figure>
-  <img src="/projects/design/dropdown-states.webp" alt="Four state diagrams comparing how the menu moves between default, hover or focus, and open, for mouse and keyboard users, before and after the revision." loading="lazy" />
+  <img width="1400" height="964" src="/projects/design/dropdown-states.webp" alt="Four state diagrams comparing how the menu moves between default, hover or focus, and open, for mouse and keyboard users, before and after the revision." loading="lazy" />
   <figcaption>State models for mouse and keyboard users, before and after.</figcaption>
 </figure>
 

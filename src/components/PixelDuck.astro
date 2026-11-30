@@ -80,7 +80,7 @@ ART.forEach((row, y) => {
 });
 
 // The eye, on the fine grid: an oval white with a one-pixel outline.
-const EYE = { cx: 33, cy: 15, rx: 5, ry: 4.6 };
+const EYE = { cx: 33, cy: 15, rx: 6, ry: 5.4 };
 const inEye = (x: number, y: number) => ((x + 0.5 - EYE.cx) / EYE.rx) ** 2 + ((y + 0.5 - EYE.cy) / EYE.ry) ** 2 <= 1;
 const eye: { x: number; y: number; w: number; fill: string }[] = [];
 const lids: { x: number; y: number; w: number }[] = [];
@@ -92,18 +92,19 @@ for (let y = EYE.cy - 7; y <= EYE.cy + 7; y++) {
     else if (rim) eye.push({ x, y, w: 1, fill: C.o });
   }
 }
-// Pupil: 4×4 with the corners cut, plus a glint. duck.ts moves it up to 3 fine pixels.
+// Pupil: 4×4 with the corners cut, plus a glint. duck.ts moves it up to 4 fine pixels sideways, 3 up or down.
 const PUPIL = { x: EYE.cx - 2, y: EYE.cy - 2 };
 
+const Tag = interactive ? 'button' : 'div';
 const viewBox = variant === 'full' ? `0 0 ${W} ${H}` : `0 0 ${W} 34`;
 const a11y = interactive
-  ? { role: 'button', tabindex: 0, 'aria-label': `${label || 'Pixel-art duck'}. Press to quack.` }
+  ? { type: 'button', 'aria-label': `${label || 'Pixel-art duck'}. Press to quack.` }
   : label
     ? { role: 'img', 'aria-label': label }
     : { 'aria-hidden': 'true' };
 ---
 
-<div class:list={['duck', `duck--${variant}`, interactive && 'duck--interactive', className]} data-duck {...a11y}>
+<Tag class:list={['duck', `duck--${variant}`, interactive && 'duck--interactive', className]} data-duck {...a11y}>
   <svg viewBox={viewBox} shape-rendering="crispEdges" aria-hidden="true" focusable="false">
     {rects.map((r) => <rect x={r.x} y={r.y} width={r.w} height={r.h} fill={r.fill} />)}
     <g data-eye>{eye.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" fill={r.fill} />)}</g>
@@ -120,16 +121,16 @@ const a11y = interactive
     </g>
   </svg>
   {interactive && <span class="duck__bubble" aria-live="polite" data-bubble></span>}
-</div>
+</Tag>
 
 <style>
   .duck { position: relative; display: block; line-height: 0; }
   .duck svg { width: 100%; height: auto; display: block; }
-  .duck__pupils { transition: transform 70ms linear; }
+  .duck__pupils { transition: transform 90ms steps(2, end); }
   .duck__lids { opacity: 0; }
   .duck.is-blinking .duck__lids { opacity: 1; }
 
-  .duck--interactive { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .duck--interactive { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
   .duck--interactive:focus-visible { outline: 2px solid var(--blaze); outline-offset: 6px; }
   .duck--interactive.is-quacking svg { animation: duck-bob 360ms steps(3, end); }
 

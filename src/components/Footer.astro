@@ -1,18 +1,75 @@
 ---
+import { getCollection } from 'astro:content';
+import PixelDuck from './PixelDuck.astro';
 import { site } from '../data/site';
+
 const year = new Date().getFullYear();
+const featured = (await getCollection('projects')).filter((p) => p.data.featured).sort((a, b) => a.data.order - b.data.order);
 ---
 
-<footer class="foot">
-  <div class="wrap foot__inner">
+<footer class="footer">
+  <div class="wrap cols footer__grid">
+    <div class="footer__brand">
+      <a class="footer__home" href="/" aria-label={`${site.name}, home`}>
+        <PixelDuck variant="head" class="footer__duck" />
+        <span>Rowe Stodolnic</span>
+      </a>
+      <p class="muted">Product, program and software.</p>
+    </div>
+    <nav aria-labelledby="f-pages">
+      <h2 id="f-pages">Pages</h2>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/work">Work</a></li>
+        <li><a href="/personal">Personal</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-projects">
+      <h2 id="f-projects">Projects</h2>
+      <ul>
+        {featured.map((p) => <li><a href={`/work/${p.id}`}>{p.data.title}</a></li>)}
+      </ul>
+    </nav>
+    <nav aria-labelledby="f-contact">
+      <h2 id="f-contact">Contact</h2>
+      <ul>
+        <li><a href={`mailto:${site.email}`}>Email</a></li>
+        <li><a href={site.linkedin}>LinkedIn</a></li>
+        <li><a href={site.github}>GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap cols footer__base">
     <p>© {year} {site.name}</p>
-    <p class="muted">
-      Built with Astro. <a href={site.sourceRepo}>Read the source on GitHub</a>.
-    </p>
+    <p>Built with Astro. <a class="link" href={site.sourceRepo}>Read the source on GitHub</a></p>
   </div>
 </footer>
 
 <style>
-  .foot { border-top: 1px solid var(--line); padding-block: 2rem; font-size: var(--step--1); }
-  .foot__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; }
+  .footer { border-top: 1px solid var(--line); background: var(--deep); padding-block: clamp(3rem, 6vw, 4.5rem) 1.5rem; font-size: 0.9375rem; }
+  .footer__grid { row-gap: 2rem; }
+  .footer__grid > * { grid-column: span 3; }
+  .footer__brand { display: grid; gap: 0.75rem; align-content: start; }
+  .footer__home { display: inline-flex; align-items: center; gap: 0.65rem; min-height: 44px; font-weight: 700; text-decoration: none; letter-spacing: -0.03em; }
+  .footer__home:hover { color: var(--ink); }
+  :global(.footer__duck) { width: 46px; }
+  .footer h2 { font-size: var(--step--1); font-weight: 700; color: var(--mist); letter-spacing: 0; margin-bottom: 0.5rem; }
+  .footer ul { list-style: none; margin: 0; padding: 0; }
+  .footer ul a { display: inline-block; padding-block: 0.6rem; color: var(--ink-2); }
+  .footer__base > * { grid-column: span 6; }
+  .footer__base > :last-child { text-align: right; }
+  .footer__base {
+    row-gap: 0.5rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.5rem; border-top: 1px solid var(--line);
+    font-size: var(--step--1); color: var(--mist);
+  }
+  .footer__base .link { font-weight: 400; color: var(--ink-2); }
+  @media (max-width: 900px) {
+    .footer__grid > * { grid-column: span 4; }
+    .footer__grid > .footer__brand { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .footer__grid > * { grid-column: span 6; }
+    .footer__base > *, .footer__base > :last-child { grid-column: 1 / -1; text-align: left; }
+  }
 </style>

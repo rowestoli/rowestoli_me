@@ -26,7 +26,7 @@ Treat AI agents like a small company: each team has a budget, a job and a measur
 ## How it works
 
 <figure>
-  <img src="/projects/ultron.svg" alt="Diagram. Ultron splits a budget between an Etsy team and a Pinterest team, both send work to my approval, then it's published to Etsy and Pinterest." loading="lazy" />
+  <img width="1200" height="620" src="/projects/ultron.svg" alt="Diagram. Ultron splits a budget between an Etsy team and a Pinterest team, both send work to my approval, then it's published to Etsy and Pinterest." loading="lazy" />
 </figure>
 
 1. **Refresh metrics** from each team's real results.
@@ -41,7 +41,7 @@ Anything that spends money or publishes waits for my approval. Daily, monthly an
 I didn't want to run it from a terminal, so I built Ultron HQ: a 16-bit throne hall that runs only on my laptop. Every agent has a station that lights up while it works. Clicking anything opens what it has done, and the approval gate is where I edit, approve or reject listings. I can also ask for changes in plain English, like "make it $2.99" or "use navy and add a notes page", and the AI rewrites the listing or redraws the printable.
 
 <figure>
-  <img src="/projects/ultron/hq-designer.webp" alt="HQ with the Designer panel open, showing a grid of generated printables: a substitute teacher checklist, a moving day planner, a homeschool attendance log and a houseplant care log." loading="lazy" />
+  <img width="2000" height="1125" src="/projects/ultron/hq-designer.webp" alt="HQ with the Designer panel open, showing a grid of generated printables: a substitute teacher checklist, a moving day planner, a homeschool attendance log and a houseplant care log." loading="lazy" />
   <figcaption>The Designer's panel: every printable it made, with the listing image it was sold with.</figcaption>
 </figure>
 

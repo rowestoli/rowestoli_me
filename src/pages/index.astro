@@ -2,238 +2,345 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PixelDuck from '../components/PixelDuck.astro';
-import Placeholder from '../components/Placeholder.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Photo from '../components/Photo.astro';
 import { site, experience, coursework } from '../data/site';
+import { photo } from '../data/photos';
+
+/*
+  Page plan (design-taste-frontend, adapted to the locked choices: Verdana, dark, QuackLog palette, pixel duck)
+  kind: software · hero: centred (name with the duck as its mark, QuackLog's screens rising in a lit frame)
+  moments: cursor-spotlight on the hero frame, letters-assemble on the statement
+  nav: simple (three pages) · footer: columns · close: the email set large · rhythm: one dark band (Experience)
+  buttons: arrow (solid primary, outlined secondary)
+*/
 
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const featured = all.filter((p) => p.data.featured);
+const quacklog = all.find((p) => p.id === 'quacklog')!;
+const heroScreens = (quacklog.data.screens ?? []).slice(0, 5);
 const titles = Object.fromEntries(all.map((p) => [p.id, p.data.title]));
 const courseCount = coursework.reduce((n, a) => n + a.courses.length, 0);
-import Photo from '../components/Photo.astro';
-import { photo } from '../data/photos';
 ---
 
-<Base>
-  <section class="wrap hero">
-    <div class="hero__copy">
-      <h1 class="hero__name" aria-label="Rowe Stodolnic">
-        <span class="line" aria-hidden="true"><span>Rowe</span></span>
-        <span class="line" aria-hidden="true"><span>Stodolnic</span></span>
-      </h1>
-      <p class="lede rise" style="--d: 350ms">
+<Base moments={['cursor-spotlight', 'letters-assemble']}>
+  <section class="hero" data-enter aria-labelledby="hero-h">
+    <div class="wrap hero__copy">
+      <p class="pill">Brown University, Class of 2027 · San Francisco Bay Area</p>
+      <div class="hero__title">
+        <PixelDuck variant="head" interactive label="Pixel-art mallard. Its eye follows your cursor" class="hero__mark" />
+        <h1 id="hero-h" translate="no">Rowe Stodolnic</h1>
+      </div>
+      <p class="lede hero__lede">
         I work where product, program management and engineering meet. I built QuackLog, an iOS app for duck hunters,
         from the first sketch to the App Store.
       </p>
-      <div class="hero__actions rise" style="--d: 450ms">
-        <a class="btn" href="/work">See my work</a>
-        <a class="btn btn--ghost" href={site.github} target="_blank" rel="noopener">
+      <div class="btn-row hero__actions">
+        <a class="btn btn--primary btn--arrow" href="/work">See my work</a>
+        <a class="btn btn--secondary" href={site.github}>
           <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.82 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
           GitHub
         </a>
-        <a class="btn btn--ghost" href={site.linkedin} target="_blank" rel="noopener">
-          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
-          LinkedIn
-        </a>
       </div>
-      <p class="hero__meta muted rise" style="--d: 550ms">Brown University, Class of 2027. Computer Science and Business Economics. San Francisco Bay Area.</p>
     </div>
-    <div class="hero__tile">
-      <PixelDuck interactive label="Pixel-art mallard. Its eye follows your cursor" class="hero__duck" />
-    </div>
-  </section>
-
-  <section class="section wrap" aria-labelledby="selected">
-    <div class="section__head">
-      <h2 id="selected">Selected work</h2>
-      <p class="muted">Two apps, an AI system I'm building, and a Go engine you can play.</p>
-    </div>
-    <ul class="grid">
-      {featured.map((p, i) => <ProjectCard project={p} index={i} />)}
-    </ul>
-    <p class="more"><a href="/work">See all {all.length} projects</a></p>
-  </section>
-
-  <section class="section wrap about" aria-labelledby="about">
-    <div class="about__photo">
-      <Photo src={photo('headshot', 'headshot')} alt="Rowe Stodolnic" label="Headshot here" ratio="4 / 5" position="50% 30%" sizes="(max-width: 860px) 300px, 32vw" />
-    </div>
-    <div class="about__copy">
-      <h2 id="about">About me</h2>
-      <!-- Draft copy: edit to taste -->
-      <p class="lede">
-        I'm a senior at Brown studying Computer Science and Business Economics. I like the whole arc of a product:
-        finding out what people actually need, deciding what to build first, and then building it.
-      </p>
-      <p>
-        This past year I worked on security programs at Okta, built reporting and tooling at Kindred Motorworks, and
-        shipped my first app on my own. I'm looking for product and program management roles where I can stay close to
-        the engineering.
-      </p>
-      <p>
-        Off the screen, I play flanker for Brown's First XV and photograph cars.{' '}
-        <a href="/personal">More about life outside work</a>.
-      </p>
-    </div>
-  </section>
-
-  <section class="section wrap" aria-labelledby="experience">
-    <div class="section__head">
-      <h2 id="experience">Experience</h2>
-    </div>
-    <ol class="timeline">
-      {experience.map((job) => (
-        <li class="job">
-          <div class="job__when muted">{job.when}</div>
-          <div class="job__body">
-            <h3>{job.role}, <span class="job__co">{job.company}</span></h3>
-            <p class="muted job__place">{job.place}</p>
-            <ul>{job.points.map((pt) => <li>{pt}</li>)}</ul>
-          </div>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <section class="section wrap" aria-labelledby="courses">
-    <div class="section__head">
-      <h2 id="courses">Coursework</h2>
-      <p class="muted">{courseCount} courses at Brown across computer science, economics and math. Where a class led to something you can try, it's linked.</p>
-    </div>
-    <div class="courses">
-      {coursework.map((group, gi) => (
-        <div class="courses__group" style={`--g:${gi}`}>
-          <h3>{group.area} <span class="muted">{group.courses.length}</span></h3>
-          <ul>
-            {group.courses.map((c, i) => (
-              <li class="course" style={`--i:${i}`}>
-                <span class="course__code">{c.code}</span>
-                <span class="course__name">{c.name}</span>
-                {c.projects && (
-                  <span class="course__projects">
-                    {c.projects.filter((slug) => titles[slug]).map((slug) => <a href={`/work/${slug}`}>{titles[slug]}</a>)}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+    <div class="wrap hero__stage">
+      <a class="hero__window" href="/work/quacklog" aria-label="QuackLog case study" data-moment="cursor-spotlight" data-moment-opts='{"rest": [0.5, 0.15], "radius": 460}'>
+        <div class="hero__phones">
+          {heroScreens.map((s, i) => <img src={s.src} alt={s.alt} width="390" height="844" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" fetchpriority={i === 0 ? 'high' : undefined} />)}
         </div>
-      ))}
+      </a>
     </div>
   </section>
 
-  <section class="section wrap contact" id="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h">Get in touch</h2>
-    <p class="lede">I'm looking for full-time product and program management roles starting after May 2027. The fastest way to reach me is email.</p>
-    <div class="hero__actions">
-      <a class="btn" href={`mailto:${site.email}`}>Email me</a>
-      <a class="btn btn--ghost" href={site.linkedin}>LinkedIn</a>
-      <a class="btn btn--ghost" href={site.github}>GitHub</a>
+  <section class="section" style="--h: 2" aria-labelledby="selected">
+    <div class="wrap">
+      <div class="section__head section__head--row">
+        <div class="section__intro">
+          <h2 id="selected">Selected work</h2>
+          <p class="muted">Two apps, an AI system I’m building, and a Go engine you can play.</p>
+        </div>
+        <a class="link" href="/work">See all {all.length} projects</a>
+      </div>
+      <ul class="grid">
+        {featured.map((p) => <ProjectCard project={p} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" style="--h: 1" aria-labelledby="about">
+    <div class="wrap cols about">
+      <div class="about__copy">
+        <h2 id="about">About me</h2>
+        <!-- Draft copy: edit to taste -->
+        <p class="lede">
+          I’m a senior at Brown studying Computer Science and Business Economics. I like the whole arc of a product:
+          finding out what people actually need, deciding what to build first, and then building it.
+        </p>
+        <p>
+          This past year I worked on security programs at Okta, built reporting and tooling at Kindred Motorworks, and
+          shipped my first app on my own. I’m looking for product and program management roles where I can stay close to
+          the engineering.
+        </p>
+        <p>
+          Off the screen, I play flanker for Brown’s First XV and photograph cars.
+        </p>
+        <p><a class="link" href="/personal">More about life outside work</a></p>
+      </div>
+      <div class="about__photo">
+        <Photo src={photo('headshot', 'headshot')} alt="Rowe Stodolnic" label="Headshot here" ratio="4 / 5" position="50% 30%" sizes="(max-width: 1023px) 100vw, 36vw" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" style="--h: 1" aria-labelledby="experience">
+    <div class="wrap exp">
+      <div class="section__head">
+        <h2 id="experience">Experience</h2>
+      </div>
+      <ol class="timeline">
+        {experience.map((job) => (
+          <li class="job">
+            <div class="job__when muted">{job.when}</div>
+            <div class="job__body">
+              <h3>{job.role}, <span class="job__co">{job.company}</span></h3>
+              <p class="muted job__place">{job.place}</p>
+              <ul>{job.points.map((pt) => <li>{pt}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" style="--h: 1" aria-labelledby="courses">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="courses">Coursework</h2>
+        <p class="muted">{courseCount} courses at Brown across computer science, economics and math. Where a class led to something you can try, it’s linked.</p>
+      </div>
+      <div class="cols courses">
+        {coursework.map((group) => (
+          <div class="courses__group">
+            <div class="courses__head">
+              <h3>{group.area}</h3>
+              <span class="muted">{group.courses.length} courses</span>
+            </div>
+            <ul>
+              {group.courses.map((c) => (
+                <li class="course">
+                  <span class="course__code">{c.code}</span>
+                  <span class="course__name">{c.name}</span>
+                  {c.projects && (
+                    <span class="course__projects">
+                      {c.projects.filter((slug) => titles[slug]).map((slug) => <a href={`/work/${slug}`}>{titles[slug]}</a>)}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement" style="--h: 1" data-moment="letters-assemble" data-moment-opts='{"spread": 0.9}' aria-labelledby="statement">
+    <div class="wrap">
+      <h2 class="mo-la__type" id="statement">First sketch to App Store.</h2>
+      <p class="mo-la__sub">QuackLog is a hunting log, map and group chat for duck hunters. I designed, built and shipped it to the App Store on my own.</p>
+      <p class="statement__link"><a class="link" href="/work/quacklog">Read the QuackLog story</a></p>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact" style="--h: 1" aria-labelledby="contact-h">
+    <div class="wrap cols contact__grid">
+    <div class="contact__inner">
+      <h2 id="contact-h">Get in touch</h2>
+      <a class="contact__word" href={`mailto:${site.email}`}>{site.email.split('@')[0]}@<wbr />{site.email.split('@')[1]}</a>
+      <p class="lede">I’m looking for full-time product and program management roles starting after May 2027. The fastest way to reach me is email.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary btn--arrow" href={`mailto:${site.email}`}>Email me</a>
+        <a class="btn btn--secondary" href={site.linkedin}>Connect on LinkedIn</a>
+      </div>
+    </div>
+    <div class="contact__duck">
+      <PixelDuck interactive label="Pixel-art mallard, watching your cursor" />
+    </div>
     </div>
   </section>
 </Base>
 
 <style>
+  /* ---- Hero: one screen. The words up top, QuackLog's screens rising out of a lit frame below. */
   .hero {
-    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-    align-items: center; gap: clamp(2rem, 6vw, 5rem);
-    padding-block: clamp(3.5rem, 10vw, 7rem);
+    position: relative; display: flex; flex-direction: column;
+    min-height: calc(100svh - var(--nav-h));
+    padding-top: clamp(2.5rem, 7vh, 5rem);
+    background: radial-gradient(60% 55% at 50% 0%, rgb(78 154 104 / 0.18), transparent 70%);
   }
-  .hero__copy { display: grid; gap: 1.4rem; justify-items: start; }
-  .hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .hero__meta { font-size: var(--step--1); max-width: 34rem; }
+  .hero__copy { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1.1rem; }
+  .hero__title { display: flex; align-items: center; justify-content: center; gap: clamp(0.75rem, 2vw, 1.5rem); }
+  .hero__title h1 { font-size: clamp(2.6rem, 6.2vw, 4.5rem); line-height: 1.02; }
+  :global(.hero__mark) { width: clamp(84px, 9vw, 128px); flex: none; }
+  .hero__lede { max-width: 35rem; font-size: clamp(1rem, 1.3vw, 1.12rem); }
+  .hero__actions { justify-content: center; margin-top: 0.5rem; }
 
-  /* Name slides up line by line from behind a mask */
-  .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
-  .line > span { display: inline-block; animation: line-up 900ms var(--ease-out) both; }
-  .line:nth-child(2) > span { animation-delay: 110ms; }
-  @keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
-
-  /* The duck pops up into its tile, then its eyes follow the cursor */
-  .hero__tile {
-    position: relative; justify-self: end;
-    width: min(100%, 320px); aspect-ratio: 1;
-    border-radius: 28px; background: #dfeae4;
-    animation: tile-in 700ms 200ms var(--ease-out) both;
+  /* The stage takes whatever height the words leave; the phones run on under the fade */
+  .hero__stage { flex: 1 1 0; display: flex; min-height: 220px; margin-top: clamp(2rem, 5vh, 3rem); overflow: hidden; }
+  .hero__window {
+    position: relative; flex: 1; display: flex; overflow: hidden; text-decoration: none;
+    border: 1px solid var(--line-2); border-bottom: 0; border-radius: 20px 20px 0 0;
+    background: radial-gradient(90% 120% at 50% 0%, #22402c, var(--mint) 55%, var(--paper));
   }
-  .hero__tile :global(.hero__duck) {
-    position: absolute; left: 11%; right: 11%; bottom: 0;
-    animation: duck-up 800ms 550ms var(--ease-out) both;
+  /* Whole phones, sized to the height the words leave */
+  .hero .hero__window > .hero__phones {
+    position: absolute; inset: 0;
+    display: flex; justify-content: center; align-items: stretch; gap: clamp(0.75rem, 2vw, 1.75rem);
+    padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1rem, 4vw, 3rem);
   }
-  @keyframes tile-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
-  @keyframes duck-up { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+  .hero__phones img {
+    height: 100%; width: auto; max-height: 520px; aspect-ratio: 390 / 844; border-radius: 18px; border: 3px solid #0d1110;
+    box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.75);
+    transition: transform var(--m-image-out) var(--m-ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hero__window:hover .hero__phones img { transform: translateY(-4px); transition-duration: var(--m-image); }
+  }
+  @media (max-width: 1023px) {
+    .hero__phones img:nth-child(n + 4) { display: none; }
+  }
+  @media (max-width: 600px) {
+    .hero__title { flex-direction: column; gap: 0.5rem; }
+    :global(.hero__mark) { width: 76px; }
+    .hero { padding-top: 1.5rem; }
+    .hero__copy { gap: 0.85rem; }
+    .hero .pill { border-radius: 14px; font-size: 0.75rem; }
+    .hero__stage { margin-top: 1.5rem; min-height: 200px; }
+    .hero .hero__window > .hero__phones { padding: 1rem; gap: 1rem; }
+    .hero__phones img:nth-child(n + 3) { display: none; }
+    .hero__phones img { border-radius: 12px; border-width: 2px; }
+    .hero__actions { width: 100%; flex-direction: column; }
+    .hero__actions .btn { width: 100%; }
+  }
 
+  /* ---- Selected work */
+  .section__intro { display: grid; gap: 0.6rem; max-width: 40rem; }
   .grid {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense;
-    gap: clamp(2rem, 4vw, 3rem) clamp(1rem, 2.5vw, 2rem);
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 1.75rem);
     margin: 0; padding: 0;
   }
-  .more { margin-top: 2.5rem; font-weight: 700; }
 
-  .about { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
-  .about__copy { display: grid; gap: 1.1rem; max-width: 38rem; }
+  /* ---- About */
+  .about { row-gap: 2rem; align-items: start; }
+  .about__copy { grid-column: 1 / span 6; }
+  .about__photo { grid-column: 8 / span 5; }
+  .about__copy { display: grid; gap: 1.1rem; }
+  .about__copy > p { max-width: 38rem; }
 
-  .courses { display: grid; grid-template-columns: 1.15fr 1.15fr 0.8fr; gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
-  .courses__group h3 { font-size: var(--step-0); margin: 0 0 0.6rem; }
-  .courses__group h3 .muted { font-weight: 400; margin-left: 0.35rem; }
-  .courses ul { list-style: none; margin: 0; padding: 0; }
-  .course {
-    display: grid; grid-template-columns: 5.6rem 1fr; gap: 0.15rem 0.75rem; padding: 0.6rem 0;
-    border-top: 1px solid var(--line); font-size: var(--step--1); line-height: 1.45;
-    transition: background-color 200ms;
-  }
-  .course__code { color: var(--mist); font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 0.05rem; }
-  .course__name { color: var(--ink); }
-  .course__projects { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
-  .course__projects a {
-    font-size: 0.72rem; font-weight: 700; text-decoration: none; color: var(--forest);
-    padding: 0.15rem 0.55rem; border-radius: 999px; background: var(--mint); transition: background-color 150ms, color 150ms;
-  }
-  .course__projects a::after { content: ' →'; }
-  .course__projects a:hover { background: var(--blaze); color: var(--on-ink); }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .course { animation: course-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-    }
-  }
-  @keyframes course-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @media (max-width: 900px) { .courses { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 600px) { .courses { grid-template-columns: 1fr; } }
-
-  .timeline { list-style: none; margin: 0; padding: 0; max-width: 52rem; }
-  .job { position: relative; display: grid; grid-template-columns: 9rem 1fr; gap: 1.5rem; padding: 0 0 2.25rem; }
-  .job__when { font-size: var(--step--1); padding-top: 0.2rem; }
-  .job__body { position: relative; padding-left: 1.75rem; border-left: 1.5px solid var(--line); view-timeline-name: --job; }
+  /* ---- Experience: a green line fills in as each role comes into view */
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .job { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; padding: 0 0 2rem; }
+  .job__when { grid-column: 1 / span 2; }
+  .job__body { grid-column: 3 / -1; }
+  .job__body > * { max-width: 44rem; }
+  .job:last-child { padding-bottom: 0; }
+  .job__when { font-size: var(--step--1); padding-top: 0.2rem; font-variant-numeric: tabular-nums; }
+  .job__body { position: relative; padding-left: 1.75rem; border-left: 1.5px solid var(--line-2); view-timeline-name: --job; }
   .job__body::before {
     content: ''; position: absolute; z-index: 1; left: -7.5px; top: 0.45rem;
     width: 13px; height: 13px; border-radius: 50%;
-    background: var(--fern); border: 2px solid var(--fern); box-shadow: 0 0 0 4px var(--paper);
+    background: var(--fern); border: 2px solid var(--fern); box-shadow: 0 0 0 4px var(--deep);
   }
-  /* A green line that fills in as each role scrolls into view */
   .job__body::after {
-    content: ''; position: absolute; left: -1.5px; top: 0; bottom: -2.25rem; width: 1.5px;
+    content: ''; position: absolute; left: -1.5px; top: 0; bottom: -2rem; width: 1.5px;
     background: var(--fern); transform-origin: top;
   }
   .job:last-child .job__body::after { bottom: 0; }
   @supports (animation-timeline: view()) {
-    .job__body::after { animation: draw linear both; animation-timeline: --job; animation-range: entry 30% cover 60%; }
-    .job__body::before { animation: dot linear both; animation-timeline: --job; animation-range: entry 30% entry 70%; }
+    @media (prefers-reduced-motion: no-preference) {
+      .job__body::after { animation: draw linear both; animation-timeline: --job; animation-range: entry 30% cover 60%; }
+    }
   }
   @keyframes draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  @keyframes dot { from { background: var(--white); transform: scale(0.7); } to { background: var(--fern); transform: scale(1); } }
   .job__co { color: var(--forest); }
   .job__place { font-size: var(--step--1); margin-top: 0.15rem; }
-  .job ul { margin: 0.75rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.4rem; color: var(--ink-2); font-size: 0.9375rem; }
+  .job ul { margin: 0.7rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; color: var(--ink-2); font-size: 0.9375rem; }
 
-  .contact { display: grid; gap: 1.4rem; }
+  /* ---- Coursework */
+  .courses { row-gap: 2rem; align-items: stretch; }
+  .courses__group:nth-child(1) { grid-column: 1 / span 5; }
+  .courses__group:nth-child(2) { grid-column: 6 / span 4; }
+  .courses__group:nth-child(3) { grid-column: 10 / span 3; }
+  .courses__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; margin: 0 0 0.5rem; }
+  .courses__head .muted { font-size: var(--step--1); }
+  .courses ul { list-style: none; margin: 0; padding: 0; }
+  .course {
+    display: grid; grid-template-columns: 5.6rem 1fr; gap: 0.15rem 0.75rem; padding: 0.5rem 0;
+    border-top: 1px solid var(--line); font-size: var(--step--1); line-height: 1.45;
+  }
+  .course__code { color: var(--mist); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .course__projects { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+  .course__projects a {
+    display: inline-flex; align-items: center; min-height: 32px;
+    font-size: 0.75rem; font-weight: 700; text-decoration: none; color: var(--forest);
+    padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--mint);
+    transition: background-color var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease);
+  }
+  .course__projects a::after { content: ' →'; white-space: pre; }
+  .course__projects a:hover { background: var(--blaze); color: var(--on-ink); transition-duration: var(--m-in); }
+  @media (max-width: 900px) {
+    .courses__group:nth-child(n) { grid-column: span 6; }
+  }
+  @media (max-width: 600px) {
+    .course__projects { gap: 0.5rem; }
+    .course__projects a { min-height: 44px; padding-inline: 0.85rem; }
+    .courses__group:nth-child(n) { grid-column: 1 / -1; }
+    .course { grid-template-columns: 4.9rem 1fr; padding: 0.3rem 0; line-height: 1.35; }
+    .courses { row-gap: 1.5rem; }
+  }
 
-  @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 2.5rem; }
-    .hero__tile { justify-self: start; width: min(60%, 240px); grid-row: 1; }
-    .about { grid-template-columns: 1fr; }
-    .about__photo { max-width: 300px; }
+  /* ---- Statement */
+  .statement { text-align: left; }
+  .statement :global(.mo-la__type) { max-width: 12ch; font-size: clamp(3rem, 9.5vw, 8.5rem); letter-spacing: -0.06em; }
+  .statement :global(.mo-la__sub) { color: var(--ink-2); }
+  .statement__link { margin-top: 1.5rem; }
+
+  /* ---- Contact: the email set large */
+  .contact { background: radial-gradient(55% 60% at 0% 100%, rgb(224 120 48 / 0.12), transparent 70%); border-top: 1px solid var(--line); }
+  .contact__grid { row-gap: 2rem; align-items: start; }
+  .contact__inner { display: grid; gap: 1.5rem; justify-items: start; min-width: 0; }
+  .contact__inner { grid-column: 1 / span 6; }
+  .contact__duck { grid-column: 8 / span 5; width: 100%; max-width: 340px; justify-self: center; }
+  @media (max-width: 1023px) {
+    .contact__inner { grid-column: 1 / -1; }
+    .contact__duck { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: min(280px, 60vw); }
+  }
+  .contact__word {
+    font-size: clamp(1.5rem, 3.6vw, 2.75rem); font-weight: 700; letter-spacing: -0.055em; line-height: 1.05;
+    display: inline-flex; align-items: center; min-height: 44px;
+    text-decoration: none; flex-wrap: wrap;
+    background: linear-gradient(var(--blaze), var(--blaze)) left bottom / 0 4px no-repeat;
+    padding-bottom: 0.1em;
+    transition: background-size var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease);
+  }
+  .contact__word:hover, .contact__word:focus-visible { color: var(--ink); background-size: 100% 4px; transition-duration: var(--m-in); }
+
+  @media (max-width: 1023px) {
+    .about__photo, .about__copy { grid-column: 1 / -1; }
+    .about__photo { grid-row: 1; }
+    .about__photo :global(:is(img, .ph)) { aspect-ratio: 16 / 10 !important; }
+    .about__photo :global(img) { object-position: 50% 25% !important; }
+  }
+  @media (max-width: 600px) {
+    .about__photo :global(:is(img, .ph)) { aspect-ratio: 1 / 1 !important; }
+  }
+  @media (max-width: 760px) {
+    .job { row-gap: 0.4rem; }
+    .job__when, .job__body { grid-column: 1 / -1; }
   }
   @media (max-width: 560px) {
-    .job { grid-template-columns: 1fr; gap: 0.4rem; }
+    .contact .btn-row { width: 100%; flex-direction: column; }
+    .contact .btn { width: 100%; }
   }
 </style>

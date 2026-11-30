@@ -1,26 +1,30 @@
 ---
-import { ClientRouter } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import PixelDuck from '../components/PixelDuck.astro';
 import { site } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Animated moment ids used on this page, so their modules preload (public/assets/moments). */
+  moments?: string[];
 }
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, moments = [] } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software" data-motion data-buttons="arrow" data-radius="soft">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#121614" />
@@ -32,18 +36,45 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <ClientRouter />
+    <link rel="stylesheet" href="/assets/motion/motion.css" />
+    <script is:inline>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+    {moments.length > 0 && (
+      <Fragment>
+        <script is:inline>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+        <link rel="modulepreload" href="/assets/moments/moments.js" />
+        <link rel="modulepreload" href="/assets/moments/lib.js" />
+        {moments.map((id) => <link rel="modulepreload" href={`/assets/moments/${id}/moment.js`} />)}
+      </Fragment>
+    )}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <Nav />
-    <main id="main" transition:animate="fade">
+    <main id="main">
       <slot />
     </main>
     <Footer />
+    <PixelDuck variant="head" class="follower" />
     <script>
       import '../scripts/duck.ts';
       import '../scripts/interactions.ts';
     </script>
+    <script is:inline type="module" src="/assets/motion/motion.js"></script>
+    {moments.length > 0 && <script is:inline type="module" src="/assets/moments/moments.js"></script>}
   </body>
 </html>
+
+<style>
+  /* The follower: a small duck that trails the pointer and keeps its eye on it (duck.ts).
+     Fine pointers only; it never takes a click. */
+  :global(.follower) {
+    position: fixed; left: 0; top: 0; z-index: 90;
+    width: 38px; pointer-events: none;
+    opacity: 0; transition: opacity 200ms;
+    filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.45));
+  }
+  :global(.follower.is-on) { opacity: 1; }
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    :global(.follower) { display: none; }
+  }
+</style>

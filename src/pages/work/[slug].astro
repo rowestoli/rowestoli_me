@@ -2,6 +2,8 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Placeholder from '../../components/Placeholder.astro';
+import { categoryLabels } from '../../data/site';
+import { publicImageSize } from '../../data/imageSize';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -14,6 +16,7 @@ export async function getStaticPaths() {
 const { project, next } = Astro.props;
 const { Content } = await render(project);
 const d = project.data;
+const n = next.data;
 
 const linkDefs = [
   { key: 'demo', label: 'Try the live demo', primary: true },
@@ -23,97 +26,147 @@ const linkDefs = [
 ] as const;
 const links = linkDefs.filter((l) => d.links[l.key]);
 const hasDemo = Boolean(d.links.demo || d.links.appStore);
+const nextImage = n.screens?.[0] ?? (n.cover ? { src: n.cover, alt: n.coverAlt ?? '' } : undefined);
+const coverSize = d.cover ? await publicImageSize(d.cover) : {};
+const nextSize = nextImage ? await publicImageSize(nextImage.src) : {};
+// moment: cursor-spotlight on the project's showcase panel
 ---
 
-<Base title={d.title} description={d.summary}>
-  <article class="wrap case">
-    <a class="back" href="/work">All work</a>
-
-    <header class="case__head rise">
-      <p class="status" data-live={d.status.startsWith('Live') ? '' : undefined}>{d.status}</p>
-      <h1 class="case__title" transition:name={`title-${project.id}`}>{d.title}</h1>
-      <p class="tldr"><strong>TL;DR</strong> {d.tldr}</p>
-      {d.origin && <p class="case__origin">{d.origin}</p>}
-      <div class="case__links">
-        {links.map((l) => (
-          <a class:list={['btn', !l.primary && 'btn--ghost']} href={d.links[l.key]}>
-            {l.key === 'demo' && d.demoLabel ? d.demoLabel : l.label}
-          </a>
-        ))}
-        {!hasDemo && d.status !== 'Case study' && <span class="btn btn--ghost" aria-disabled="true">Live demo coming soon</span>}
+<Base title={d.title} description={d.summary} moments={['cursor-spotlight']}>
+  <article class="case">
+    <header class="case__head">
+      <div class="wrap case__intro">
+        <a class="back" href="/work">All work</a>
+        <div class="case__meta">
+          <span class="case__cat">{categoryLabels[d.category]}</span>
+          <span class="status" data-live={d.status.startsWith('Live') ? '' : undefined}>{d.status}</span>
+        </div>
+        <h1 class="case__title" translate="no">{d.title}</h1>
+        <p class="tldr"><strong>TL;DR</strong> {d.tldr}</p>
+        {d.origin && <p class="case__origin">{d.origin}</p>}
+        <div class="btn-row case__links">
+          {links.map((l) => (
+            <a class:list={['btn', l.primary ? 'btn--primary btn--arrow' : 'btn--secondary']} href={d.links[l.key]}>
+              {l.key === 'demo' && d.demoLabel ? d.demoLabel : l.label}
+            </a>
+          ))}
+          {!hasDemo && d.status !== 'Case study' && <span class="btn btn--secondary" aria-disabled="true">Live demo coming soon</span>}
+        </div>
       </div>
     </header>
 
-    <dl class="facts">
-      <div><dt>My role</dt><dd>{d.role}</dd></div>
-      <div><dt>When</dt><dd>{d.timeline}</dd></div>
-      <div class="facts__stack"><dt>Built with</dt><dd><ul class="tags">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
-    </dl>
+    <div class="wrap">
+      <dl class="facts">
+        <div><dt>My role</dt><dd>{d.role}</dd></div>
+        <div><dt>When</dt><dd>{d.timeline}</dd></div>
+        <div class="facts__stack"><dt>Built with</dt><dd><ul class="tags">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+      </dl>
 
-    {d.screens
-      ? <div class="case__cover case__phones rise">{d.screens.map((sc, i) => <img src={sc.src} alt={sc.alt} style={`--k:${i}`} loading={i < 3 ? 'eager' : 'lazy'} />)}</div>
-      : d.cover
-      ? <img class:list={['case__cover', 'case__img', `case__img--${d.coverFit}`, 'rise']} src={d.cover} alt={d.coverAlt ?? ''} />
-      : <Placeholder class="case__cover rise" label={d.coverLabel} ratio="16 / 8" />}
+      <div class="showcase" data-moment="cursor-spotlight" data-moment-opts='{"rest": [0.5, 0.1], "radius": 480}'>
+        {d.screens
+          ? <div class="showcase__phones" tabindex="0" role="region" aria-label={`${d.title} screens`}>{d.screens.map((sc, i) => <img src={sc.src} alt={sc.alt} width="390" height="844" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />)}</div>
+          : d.cover
+          ? <img class:list={['showcase__img', `showcase__img--${d.coverFit}`]} src={d.cover} alt={d.coverAlt ?? ''} width={coverSize.width} height={coverSize.height} decoding="async" fetchpriority="high" />
+          : <Placeholder label={d.coverLabel} ratio="16 / 8" />}
+      </div>
 
-    <div class="prose case__body">
-      <Content />
+      <div class="prose case__body">
+        <Content />
+      </div>
     </div>
 
-    <nav class="next" aria-label="Next project">
-      <a href={`/work/${next.id}`}>
-        <span class="muted">Next project</span>
-        <span class="next__title">{next.data.title}</span>
+    <nav class="wrap next" aria-label="Next project">
+      <a class="next__card card" href={`/work/${next.id}`}>
+        <div class="next__copy">
+          <span class="muted">Next project</span>
+          <span class="next__title" translate="no">{n.title}</span>
+          <span class="next__summary">{n.summary}</span>
+        </div>
+        <div class:list={['next__media', 'm-zoom', n.screens && 'next__media--phone']}>
+          {nextImage
+            ? <img src={nextImage.src} alt="" width={nextSize.width} height={nextSize.height} loading="lazy" decoding="async" />
+            : <Placeholder label={n.coverLabel} />}
+        </div>
       </a>
     </nav>
   </article>
 </Base>
 
 <style>
-  .case { padding-block: clamp(2rem, 6vw, 4rem) clamp(4rem, 10vw, 7rem); }
-  .back { display: inline-block; margin-bottom: 2.5rem; color: var(--mist); text-decoration: none; }
-  .back::before { content: '←'; display: inline-block; margin-right: 0.5rem; transition: transform 200ms var(--ease); }
-  .back:hover::before { transform: translateX(-4px); }
+  .case { padding-bottom: clamp(4rem, 10vw, 7rem); }
+  .case__head {
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(2.5rem, 5vw, 3.5rem);
+    background: radial-gradient(50% 90% at 80% 0%, rgb(78 154 104 / 0.14), transparent 70%);
+  }
+  .case__intro { display: grid; gap: 1.25rem; justify-items: start; }
+  .back {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-bottom: 0.75rem;
+    color: var(--mist); text-decoration: none;
+  }
+  .back::before { content: '←'; display: inline-block; transition: transform var(--m-out) var(--m-ease); }
+  .back:hover { color: var(--ink); }
+  .back:hover::before { transform: translateX(-3px); transition-duration: var(--m-in); }
 
-  .case__head { display: grid; gap: 1.25rem; max-width: 48rem; }
-  .case__title { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.02; letter-spacing: -0.055em; }
+  .case__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+  .case__cat { font-size: var(--step--1); font-weight: 700; color: var(--forest); background: var(--mint); padding: 0.05rem 0.6rem; border-radius: 999px; }
+  .case__title { font-size: clamp(2.6rem, 7vw, 5.25rem); line-height: 1.02; letter-spacing: -0.055em; }
   .tldr {
-    max-width: 40em; margin: 0.25rem 0 0; padding: 1rem 1.25rem;
+    max-width: 44rem; padding: 1.1rem 1.35rem;
     font-size: 1.05rem; line-height: 1.65; color: var(--ink);
-    background: var(--white); border: 1px solid var(--line); border-left: 3px solid var(--blaze); border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--blaze); border-radius: 12px;
   }
   .tldr strong { margin-right: 0.4rem; color: var(--blaze); }
-  .case__origin { font-size: var(--step--1); color: var(--reed); }
-  .case__links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem; }
+  .case__origin { font-size: var(--step--1); color: var(--reed); max-width: 44rem; }
+  .case__links { margin-top: 0.25rem; }
 
   .facts {
     display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1.5rem;
-    margin: clamp(2.5rem, 6vw, 4rem) 0 2rem; padding: 1.5rem;
-    background: var(--white);
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    margin: 0 0 clamp(1.5rem, 3vw, 2rem); padding-block: 1.5rem;
+    border-block: 1px solid var(--line);
   }
   .facts dt { font-size: var(--step--1); color: var(--mist); margin-bottom: 0.35rem; }
   .facts dd { margin: 0; font-weight: 700; font-size: 0.9375rem; }
 
-  .case__body { margin-top: clamp(2.5rem, 6vw, 4rem); }
-  .case__img { width: 100%; max-height: 560px; object-fit: contain; padding: 2.5rem 0; background: var(--tint); border-radius: 14px; }
-  .case__img--cover { object-fit: cover; padding: 0; aspect-ratio: 16 / 8; }
-  .case__phones {
-    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: clamp(0.75rem, 2vw, 1.25rem);
-    padding: clamp(1.25rem, 3vw, 2.25rem); background: var(--mint); border-radius: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
+  .showcase {
+    border-radius: 20px; overflow: hidden; border: 1px solid var(--line-2);
+    background: radial-gradient(90% 120% at 50% 0%, #22402c, var(--mint) 60%, #18281d);
   }
-  .case__phones img {
+  .showcase__img { width: 100%; max-height: 600px; object-fit: contain; padding: clamp(1.25rem, 4vw, 2.5rem); }
+  .showcase__img--cover { object-fit: cover; padding: 0; aspect-ratio: 16 / 8; max-height: none; }
+  .showcase__phones {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: clamp(0.75rem, 2vw, 1.25rem);
+    padding: clamp(1.25rem, 3vw, 2.25rem); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  }
+  .showcase__phones img {
     width: 100%; height: auto; display: block; border-radius: 20px; border: 3px solid #0d1110; scroll-snap-align: start;
-    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7); animation: rise 700ms var(--ease-out) both; animation-delay: calc(var(--k) * 70ms + 200ms);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
   }
 
-  .next { margin-top: clamp(4rem, 10vw, 6rem); border-top: 1px solid var(--line); }
-  .next a { display: grid; gap: 0.3rem; padding-top: 2rem; text-decoration: none; }
-  .next__title { font-size: var(--step-3); font-weight: 700; letter-spacing: -0.04em; transition: color 160ms; }
-  .next a:hover .next__title { color: var(--blaze-dk); }
+  .case__body { margin-top: clamp(2.5rem, 6vw, 4rem); }
+
+  .next { margin-top: clamp(4rem, 10vw, 6rem); }
+  .next__card {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; overflow: hidden;
+    text-decoration: none; color: inherit;
+  }
+  .next__card:hover { color: inherit; }
+  .next__copy { display: grid; gap: 0.6rem; align-content: center; padding: clamp(1.5rem, 4vw, 3rem); }
+  .next__title { font-size: var(--step-3); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; width: fit-content;
+    background: linear-gradient(var(--blaze), var(--blaze)) left bottom / 0 2px no-repeat; transition: background-size var(--m-out) var(--m-ease); }
+  .next__card:is(:hover, :focus-visible) .next__title { background-size: 100% 2px; transition-duration: var(--m-in); }
+  .next__summary { color: var(--ink-2); font-size: 0.9375rem; }
+  .next__media { position: relative; min-height: 240px; background: var(--tint); border-left: 1px solid var(--line); }
+  .next__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .next__media--phone { background: radial-gradient(90% 120% at 50% 0%, #22402c, var(--mint)); }
+  .next__media--phone img { inset: 1.5rem auto auto 50%; translate: -50% 0; width: 42%; height: auto; object-fit: contain; border-radius: 18px; border: 3px solid #0d1110; }
+  .next__media :global(.ph) { height: 100%; border-radius: 0; aspect-ratio: auto !important; }
 
   @media (max-width: 720px) {
-    .facts { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts__stack { grid-column: 1 / -1; }
+    .next__card { grid-template-columns: 1fr; }
+    .next__media { border-left: 0; border-top: 1px solid var(--line); min-height: 220px; }
+    .case__links { width: 100%; flex-direction: column; }
+    .case__links .btn { width: 100%; }
   }
 </style>

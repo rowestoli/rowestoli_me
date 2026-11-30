@@ -11,85 +11,87 @@ const links = [
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
-<header class="nav" transition:persist="nav">
+<header class="nav">
   <div class="wrap nav__inner">
     <a class="nav__brand" href="/" aria-label={`${site.name}, home`}>
       <PixelDuck variant="head" class="nav__duck" />
-      <span>Rowe Stodolnic</span>
+      <span translate="no">Rowe Stodolnic</span>
     </a>
-    <nav aria-label="Main">
-      <ul class="nav__links">
-        <li class="nav__indicator" data-indicator aria-hidden="true"></li>
+    <button class="nav__toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <span class="nav__bars" aria-hidden="true"></span>
+    </button>
+    <nav class="nav__sheet" aria-label="Main">
+      <ul class="nav__links" id="nav-links">
         {links.map((l) => (
           <li>
-            <a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined} data-nav-link>
-              {l.label}
-            </a>
+            <a class="nav__link" href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a>
           </li>
         ))}
-        <li><a class="nav__cta" href="/#contact">Contact</a></li>
+        <li><a class="btn btn--primary nav__cta" href="/#contact">Contact</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
-<script>
-  // The header persists across page changes, so update the active link by hand.
-  document.addEventListener('astro:page-load', () => {
-    const path = location.pathname.replace(/\/$/, '') || '/';
-    let current: HTMLAnchorElement | null = null;
-    document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]').forEach((a) => {
-      const href = a.getAttribute('href') || '/';
-      const active = href === '/' ? path === '/' : path.startsWith(href);
-      if (active) {
-        a.setAttribute('aria-current', 'page');
-        current = a;
-      } else a.removeAttribute('aria-current');
-    });
-    moveIndicator(current);
-  });
-
-  // A single underline that glides to the current page's link
-  function moveIndicator(link: HTMLAnchorElement | null) {
-    const bar = document.querySelector<HTMLElement>('[data-indicator]');
-    if (!bar) return;
-    if (!link) {
-      bar.style.opacity = '0';
-      return;
-    }
-    const parent = bar.parentElement!.getBoundingClientRect();
-    const r = link.getBoundingClientRect();
-    bar.style.opacity = '1';
-    bar.style.width = `${r.width - 12}px`;
-    bar.style.transform = `translateX(${r.left - parent.left + 6}px)`;
-    requestAnimationFrame(() => bar.classList.add('is-ready'));
-  }
-  window.addEventListener('resize', () => moveIndicator(document.querySelector('[data-nav-link][aria-current="page"]')));
-</script>
-
 <style>
   .nav {
     position: sticky; top: 0; z-index: 50;
-    background: rgb(18 22 20 / 0.82);
-    backdrop-filter: blur(10px);
+    background: rgb(18 22 20 / 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
-  .nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4rem; }
-  .nav__brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; font-weight: 700; font-size: 1rem; letter-spacing: -0.03em; }
+  .nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: calc(var(--nav-h) - 1px); }
+  .nav__brand { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; text-decoration: none; font-weight: 700; font-size: 1rem; letter-spacing: -0.03em; }
   .nav__brand:hover { color: var(--ink); }
-  :global(.nav__duck) { width: 44px; }
-  .nav__links { position: relative; display: flex; align-items: center; gap: clamp(0.25rem, 2vw, 1.5rem); list-style: none; margin: 0; padding: 0; }
-  .nav__indicator {
-    position: absolute; left: 0; bottom: -2px; height: 2px; width: 0;
-    background: var(--blaze); border-radius: 2px; opacity: 0; pointer-events: none;
+  :global(.nav__duck) { width: 46px; }
+
+  .nav__links { display: flex; align-items: center; gap: clamp(0.25rem, 2vw, 1.25rem); list-style: none; margin: 0; padding: 0; }
+  /* Nav words rest bare and draw a 1px line under themselves; the current page keeps a 2px bar */
+  .nav__link {
+    position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.5rem;
+    text-decoration: none; color: var(--mist); font-size: 0.9375rem;
+    transition: color var(--m-out) var(--m-ease);
   }
-  .nav__indicator:global(.is-ready) { transition: transform 500ms var(--ease-out), width 500ms var(--ease-out), opacity 200ms; }
-  .nav__links a { position: relative; text-decoration: none; padding: 0.4rem 0.3rem; color: var(--mist); font-size: 0.9375rem; }
-  .nav__links a:hover, .nav__links a[aria-current='page'] { color: var(--ink); }
-  .nav__cta { color: var(--ink) !important; border: 1.5px solid var(--ink); border-radius: 999px; padding: 0.35rem 0.9rem !important; }
-  .nav__cta:hover { background: var(--ink); color: var(--on-ink) !important; }
-  @media (max-width: 560px) {
-    .nav__brand span { display: none; }
-    .nav__cta { display: none; }
+  .nav__link::after {
+    content: ''; position: absolute; left: 0.5rem; right: 0.5rem; bottom: 8px; height: 1px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform var(--m-out) var(--m-ease);
   }
+  .nav__link:hover, .nav__link:focus-visible { color: var(--ink); }
+  .nav__link:hover::after, .nav__link:focus-visible::after { transform: scaleX(1); transform-origin: left; transition-duration: var(--m-in); }
+  .nav__link[aria-current='page'] { color: var(--ink); }
+  .nav__link[aria-current='page']::after { height: 2px; background: var(--blaze); transform: none; }
+  .nav__cta { min-height: 40px; padding-block: 0.45rem; margin-left: 0.5rem; }
+
+  .nav__toggle { display: none; }
+
+  @media (max-width: 760px) {
+    .nav__toggle {
+      display: grid; place-items: center; width: 44px; height: 44px;
+      background: none; border: 0; color: var(--ink); cursor: pointer; border-radius: 8px;
+    }
+    .nav__bars, .nav__bars::before, .nav__bars::after { display: block; width: 20px; height: 2px; background: currentColor; border-radius: 2px; transition: transform 200ms var(--ease); }
+    .nav__bars { position: relative; }
+    .nav__bars::before, .nav__bars::after { content: ''; position: absolute; left: 0; }
+    .nav__bars::before { top: -6px; }
+    .nav__bars::after { top: 6px; }
+    .nav.is-open .nav__bars { background: transparent; }
+    .nav.is-open .nav__bars::before { transform: translateY(6px) rotate(45deg); }
+    .nav.is-open .nav__bars::after { transform: translateY(-6px) rotate(-45deg); }
+
+    /* A full-screen sheet under the bar */
+    .nav__sheet { display: none; }
+    .nav.is-open .nav__sheet {
+      display: block; position: fixed; inset: var(--nav-h) 0 0; z-index: 49;
+      background: var(--paper); overflow-y: auto; overscroll-behavior: contain;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav__links { flex-direction: column; align-items: stretch; gap: 0; padding: 1.5rem var(--gutter); }
+    .nav__links li { border-bottom: 1px solid var(--line); }
+    .nav__link { width: 100%; min-height: 64px; padding: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+    .nav__link::after { left: 0; right: auto; width: 2.5rem; bottom: 14px; }
+    .nav__links li:last-child { border: 0; padding-top: 1.5rem; }
+    .nav__cta { width: 100%; min-height: 52px; margin: 0; font-size: 1rem; }
+  }
+  :global(html.menu-open) { overflow: hidden; }
 </style>

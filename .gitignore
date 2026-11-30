@@ -9,3 +9,7 @@ dist/
 
 # Photo drop folder: originals stay on your machine; `npm run photos` writes web-sized copies to src/assets/img
 src/assets/photos/
+
+# taste-skill working files
+.taste-skill/
+shots/
