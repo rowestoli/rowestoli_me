@@ -40,6 +40,8 @@
     padding-block: clamp(2.5rem, 6vh, 4rem);
     max-height: calc(100vh - 4rem); overflow-y: auto; scrollbar-width: none;
   }
+  /* Without the header (home page) the pinned column starts at the very top */
+  :global(body.no-nav) .side__inner { top: 0; max-height: 100vh; }
   .flow { min-width: 0; padding-block: clamp(2.5rem, 6vh, 4rem) clamp(4rem, 9vw, 6rem); }
 
   /* Shared pieces of the left column */
