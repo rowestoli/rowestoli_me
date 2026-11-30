@@ -1,0 +1,141 @@
+---
+// Redesign preview: a project page. Live version: src/pages/work/[slug].astro.
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Placeholder from '../../../components/Placeholder.astro';
+import Split from '../../../components/next/Split.astro';
+import ProjectMedia from '../../../components/ProjectMedia.astro';
+import { isLive, category } from '../../../data/home';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((p, i) => ({
+    params: { slug: p.id },
+    props: { project: p, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { project, next } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+
+const linkDefs = [
+  { key: 'demo', label: 'Try the live demo', primary: true },
+  { key: 'appStore', label: 'Get it on the App Store', primary: true },
+  { key: 'site', label: 'Visit the website', primary: false },
+  { key: 'repo', label: 'View the code', primary: false },
+] as const;
+const links = linkDefs.filter((l) => d.links[l.key]);
+const hasDemo = Boolean(d.links.demo || d.links.appStore);
+---
+
+<Base title={d.title} description={d.summary} base="/next">
+  <Split>
+    <Fragment slot="side">
+      <a class="back" href="/next/work">All work</a>
+      <div class="meta">
+        <span class="tag">{category(project)}</span>
+        <span class="status" data-live={isLive(project) ? '' : undefined}>{d.status}</span>
+      </div>
+      <h1 class="side__title">{d.title}</h1>
+      <p class="tldr"><strong>TL;DR</strong> {d.tldr}</p>
+      <div class="actions">
+        {links.map((l) => (
+          <a class:list={['btn', !l.primary && 'btn--ghost']} href={d.links[l.key]}>
+            {l.key === 'demo' && d.demoLabel ? d.demoLabel : l.label}
+          </a>
+        ))}
+        {!hasDemo && d.status !== 'Case study' && <span class="btn btn--ghost" aria-disabled="true">Live demo coming soon</span>}
+      </div>
+      <dl class="facts">
+        <div><dt>My role</dt><dd>{d.role}</dd></div>
+        <div><dt>When</dt><dd>{d.timeline}</dd></div>
+        <div><dt>Built with</dt><dd><ul class="tags">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+      </dl>
+      {d.origin && <p class="origin">{d.origin}</p>}
+    </Fragment>
+
+    <div class="showcase">
+      {d.screens
+        ? <div class="showcase__phones" tabindex="0" role="region" aria-label={`${d.title} screens`}>
+            {d.screens.map((sc, i) => <img src={sc.src} alt={sc.alt} width="390" height="844" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />)}
+          </div>
+        : d.cover
+          ? <img class:list={['showcase__img', `showcase__img--${d.coverFit}`]} src={d.cover} alt={d.coverAlt ?? ''} />
+          : <Placeholder label={d.coverLabel} ratio="16 / 9" />}
+    </div>
+
+    <div class="prose body">
+      <Content />
+    </div>
+
+    <nav class="next" aria-label="Next project">
+      <p class="flow__h">Next project</p>
+      <a class="next__card" href={`/next/work/${next.id}`}>
+        <div class="next__media"><ProjectMedia project={next} phones={2} /></div>
+        <div class="next__copy">
+          <span class="next__title">{next.data.title}</span>
+          <span class="next__summary">{next.data.summary}</span>
+        </div>
+      </a>
+    </nav>
+  </Split>
+</Base>
+
+<style>
+  .back { display: inline-flex; align-items: center; min-height: 36px; color: var(--mist); text-decoration: none; font-size: 0.9375rem; }
+  .back::before { content: '←'; display: inline-block; margin-right: 0.5rem; transition: transform 200ms var(--ease); }
+  .back:hover { color: var(--ink); }
+  .back:hover::before { transform: translateX(-4px); }
+
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+  .tag { font-size: var(--step--1); font-weight: 700; color: var(--forest); background: var(--mint); padding: 0.05rem 0.6rem; border-radius: 999px; }
+
+  .tldr {
+    max-width: 30rem; padding: 0.9rem 1.1rem;
+    font-size: 0.9375rem; line-height: 1.6; color: var(--ink);
+    background: var(--white); border: 1px solid var(--line); border-left: 3px solid var(--blaze); border-radius: 12px;
+  }
+  .tldr strong { margin-right: 0.35rem; color: var(--blaze); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .actions .btn { padding: 0.6rem 1.1rem; }
+
+  .facts { display: grid; gap: 0.9rem; margin: 0.5rem 0 0; max-width: 30rem; }
+  .facts dt { font-size: var(--step--1); color: var(--mist); margin-bottom: 0.2rem; }
+  .facts dd { margin: 0; font-weight: 700; font-size: 0.9375rem; }
+  .facts .tags li { font-weight: 400; }
+  .origin { font-size: var(--step--1); color: var(--reed); max-width: 30rem; }
+
+  .showcase { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--tint); }
+  .showcase__phones {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: clamp(0.75rem, 2vw, 1.25rem);
+    padding: clamp(1.25rem, 3vw, 2rem); overflow-x: auto; scroll-snap-type: x mandatory;
+    background: radial-gradient(110% 90% at 50% 0%, #24412e, var(--mint) 70%);
+  }
+  .showcase__phones img { width: 100%; height: auto; border-radius: 18px; border: 3px solid #0d1110; scroll-snap-align: start; box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.7); }
+  .showcase__img { width: 100%; height: auto; max-height: 560px; object-fit: contain; padding: 2rem; }
+  .showcase__img--cover { object-fit: cover; padding: 0; aspect-ratio: 16 / 9; max-height: none; }
+  .showcase :global(.ph) { border-radius: 0; }
+
+  .body { margin-top: clamp(2rem, 5vw, 3rem); }
+  .body :global(figure) { margin-inline: 0 !important; }
+  .body :global(figcaption) { margin-inline: 0 !important; }
+
+  .next { margin-top: clamp(3.5rem, 8vw, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .next__card {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); overflow: hidden;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--white); text-decoration: none; color: inherit;
+    transition: border-color 250ms, transform 300ms var(--ease-out);
+  }
+  .next__card:hover { border-color: var(--fern); transform: translateY(-2px); color: inherit; }
+  .next__media { height: 200px; }
+  .next__media :global(.media) { border: 0; border-radius: 0; min-height: 0; }
+  .next__copy { display: grid; gap: 0.5rem; align-content: center; padding: 1.25rem 1.5rem; }
+  .next__title { font-size: var(--step-2); font-weight: 700; letter-spacing: -0.03em; }
+  .next__title::after { content: ' →'; color: var(--blaze); }
+  .next__summary { color: var(--ink-2); font-size: 0.9375rem; }
+
+  @media (max-width: 560px) {
+    .next__card { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+/** Shown only on the redesign preview (/next): says what it is and links back to the live site. */
+---
+
+<aside class="pbar" aria-label="Redesign preview">
+  <div class="wrap pbar__inner">
+    <strong>Redesign preview.</strong>
+    <span>The live site is unchanged until this is approved.</span>
+    <a href="/">View the current site</a>
+  </div>
+</aside>
+
+<style>
+  .pbar { background: #2a1d10; border-bottom: 1px solid #4a3218; font-size: var(--step--1); color: var(--ink-2); }
+  .pbar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 40px; padding-block: 0.4rem; }
+  .pbar strong { color: var(--blaze-dk); }
+  .pbar a { margin-left: auto; font-weight: 700; color: var(--ink); }
+</style>

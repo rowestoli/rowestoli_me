@@ -1,0 +1,71 @@
+---
+/**
+ * The redesign's page frame (preview under /next): a column pinned on the left with who/what/where,
+ * and the content scrolling on the right. Fill the left column with slot="side".
+ * Links marked data-spy="<section id>" light up while that section is in view.
+ */
+---
+
+<div class="wrap split">
+  <aside class="side">
+    <div class="side__inner">
+      <slot name="side" />
+    </div>
+  </aside>
+  <div class="flow">
+    <slot />
+  </div>
+</div>
+
+<script>
+  // Highlight the left-hand link for the section in view
+  document.addEventListener('astro:page-load', () => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-spy]'));
+    if (!links.length || !('IntersectionObserver' in window)) return;
+    const targets = links.map((a) => document.getElementById(a.dataset.spy!)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => a.toggleAttribute('data-active', a.dataset.spy === e.target.id));
+      });
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    targets.forEach((t) => io.observe(t));
+  });
+</script>
+
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); }
+  .side__inner {
+    position: sticky; top: 4rem; display: grid; gap: 1rem; justify-items: start; align-content: start;
+    padding-block: clamp(2.5rem, 6vh, 4rem);
+    max-height: calc(100vh - 4rem); overflow-y: auto; scrollbar-width: none;
+  }
+  .flow { min-width: 0; padding-block: clamp(2.5rem, 6vh, 4rem) clamp(4rem, 9vw, 6rem); }
+
+  /* Shared pieces of the left column */
+  .side :global(.side__title) { font-size: clamp(2.2rem, 4vw, 3.2rem); letter-spacing: -0.05em; line-height: 1.05; }
+  .side :global(.side__kicker) { font-weight: 700; color: var(--forest); }
+  .side :global(.side__lede) { color: var(--ink-2); max-width: 28rem; }
+  .side :global(.side__meta) { font-size: var(--step--1); color: var(--mist); max-width: 28rem; }
+  .side :global(.side__nav ul) { list-style: none; margin: 0.75rem 0; padding: 0; display: grid; gap: 0.1rem; }
+  .side :global(.side__nav a) {
+    display: inline-flex; align-items: center; gap: 0.8rem; min-height: 36px;
+    text-decoration: none; color: var(--mist); font-weight: 700; font-size: var(--step--1); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .side :global(.side__nav a::before) { content: ''; width: 2rem; height: 1px; background: currentColor; transition: width 250ms var(--ease-out); }
+  .side :global(.side__nav a:hover), .side :global(.side__nav a[data-active]) { color: var(--ink); }
+  .side :global(.side__nav a:hover::before), .side :global(.side__nav a[data-active]::before) { width: 4rem; background: var(--blaze); }
+  .side :global(.side__buttons) { list-style: none; margin: 0.25rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .side :global(.side__buttons .btn) { padding: 0.55rem 1rem; }
+
+  /* Shared pieces of the right column */
+  .flow :global(.flow__h) { font-size: var(--step--1); font-weight: 700; color: var(--mist); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 1.25rem; }
+  .flow :global(.flow__sec) { scroll-margin-top: 5rem; }
+  .flow :global(.flow__sec + .flow__sec) { margin-top: clamp(3.5rem, 8vw, 5rem); }
+
+  @media (max-width: 900px) {
+    .split { grid-template-columns: 1fr; gap: 0; }
+    .side__inner { position: static; max-height: none; padding-bottom: 1rem; }
+    .side :global(.side__nav) { display: none; }
+  }
+</style>
