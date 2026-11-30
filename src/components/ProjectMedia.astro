@@ -1,0 +1,45 @@
+---
+/** A project's picture for the home mockups: its phone screens standing in a lit panel, its cover, or its placeholder. */
+import type { Project } from '../data/home';
+import Placeholder from './Placeholder.astro';
+
+interface Props {
+  project: Project;
+  /** How many phone screens to show for app projects (defaults to the project's own `phones`). */
+  phones?: number;
+  class?: string;
+  eager?: boolean;
+}
+const { project, phones, class: cls = '', eager = false } = Astro.props;
+const d = project.data;
+const count = Math.min(phones ?? d.phones ?? 0, d.screens?.length ?? 0);
+const loading = eager ? 'eager' : 'lazy';
+---
+
+<div class:list={['media', count ? 'media--phones' : d.cover ? `media--${d.coverFit}` : 'media--empty', cls]}>
+  {count
+    ? d.screens!.slice(0, count).map((s) => <img class="media__phone" src={s.src} alt={s.alt} width="390" height="844" loading={loading} decoding="async" />)
+    : d.cover
+      ? <img class="media__img" src={d.cover} alt={d.coverAlt ?? ''} loading={loading} decoding="async" />
+      : <Placeholder label={d.coverLabel} />}
+</div>
+
+<style>
+  .media {
+    position: relative; overflow: hidden; height: 100%; min-height: 220px;
+    border-radius: 14px; border: 1px solid var(--line); background: var(--tint);
+  }
+  .media--phones {
+    display: flex; justify-content: center; align-items: center; gap: clamp(0.6rem, 2vw, 1.25rem);
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: radial-gradient(110% 90% at 50% 0%, #24412e, var(--mint) 70%);
+  }
+  .media__phone {
+    height: 100%; max-height: 340px; width: auto; min-width: 0; aspect-ratio: 390 / 844;
+    border-radius: 14px; border: 2px solid #0d1110; box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.75);
+  }
+  .media__img { width: 100%; height: 100%; display: block; transition: transform 600ms var(--ease-out); }
+  .media--cover .media__img { object-fit: cover; }
+  .media--contain .media__img { object-fit: contain; padding: 6% 4%; }
+  .media :global(.ph) { height: 100%; aspect-ratio: auto !important; border-radius: 0; }
+</style>
