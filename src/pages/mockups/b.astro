@@ -24,7 +24,7 @@ const sections = [
   <div class="wrap split">
     <aside class="side">
       <div class="side__inner">
-        <PixelDuck variant="head" interactive label="Pixel-art mallard. Its eye follows your cursor" class="side__duck" />
+        <PixelDuck variant="full" interactive label="Pixel-art mallard. Its eye follows your cursor" class="side__duck" />
         <h1>Rowe Stodolnic</h1>
         <p class="side__role">Product, program and software.</p>
         <p class="side__lede">
@@ -146,7 +146,7 @@ const sections = [
     padding-block: clamp(2.5rem, 6vh, 4rem);
     max-height: calc(100vh - 4rem); overflow-y: auto;
   }
-  :global(.side__duck) { width: 84px; }
+  :global(.side__duck) { width: clamp(110px, 10vw, 140px); }
   .side h1 { font-size: clamp(2.2rem, 4vw, 3.2rem); letter-spacing: -0.05em; }
   .side__role { font-weight: 700; color: var(--forest); }
   .side__lede { color: var(--ink-2); max-width: 28rem; }
