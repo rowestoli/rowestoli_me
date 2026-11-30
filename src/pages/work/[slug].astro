@@ -1,7 +1,11 @@
 ---
+// a project page: who and what pinned on the left, the content scrolling on the right (components/Split.astro).
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Placeholder from '../../components/Placeholder.astro';
+import Split from '../../components/Split.astro';
+import ProjectMedia from '../../components/ProjectMedia.astro';
+import { isLive, category } from '../../data/home';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -26,15 +30,16 @@ const hasDemo = Boolean(d.links.demo || d.links.appStore);
 ---
 
 <Base title={d.title} description={d.summary}>
-  <article class="wrap case">
-    <a class="back" href="/work">All work</a>
-
-    <header class="case__head rise">
-      <p class="status" data-live={d.status.startsWith('Live') ? '' : undefined}>{d.status}</p>
-      <h1 class="case__title" transition:name={`title-${project.id}`}>{d.title}</h1>
+  <Split>
+    <Fragment slot="side">
+      <a class="back" href="/work">All work</a>
+      <div class="meta">
+        <span class="tag">{category(project)}</span>
+        <span class="status" data-live={isLive(project) ? '' : undefined}>{d.status}</span>
+      </div>
+      <h1 class="side__title">{d.title}</h1>
       <p class="tldr"><strong>TL;DR</strong> {d.tldr}</p>
-      {d.origin && <p class="case__origin">{d.origin}</p>}
-      <div class="case__links">
+      <div class="actions">
         {links.map((l) => (
           <a class:list={['btn', !l.primary && 'btn--ghost']} href={d.links[l.key]}>
             {l.key === 'demo' && d.demoLabel ? d.demoLabel : l.label}
@@ -42,78 +47,95 @@ const hasDemo = Boolean(d.links.demo || d.links.appStore);
         ))}
         {!hasDemo && d.status !== 'Case study' && <span class="btn btn--ghost" aria-disabled="true">Live demo coming soon</span>}
       </div>
-    </header>
+      <dl class="facts">
+        <div><dt>My role</dt><dd>{d.role}</dd></div>
+        <div><dt>When</dt><dd>{d.timeline}</dd></div>
+        <div><dt>Built with</dt><dd><ul class="tags">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
+      </dl>
+      {d.origin && <p class="origin">{d.origin}</p>}
+    </Fragment>
 
-    <dl class="facts">
-      <div><dt>My role</dt><dd>{d.role}</dd></div>
-      <div><dt>When</dt><dd>{d.timeline}</dd></div>
-      <div class="facts__stack"><dt>Built with</dt><dd><ul class="tags">{d.stack.map((s) => <li>{s}</li>)}</ul></dd></div>
-    </dl>
+    <div class="showcase">
+      {d.screens
+        ? <div class="showcase__phones" tabindex="0" role="region" aria-label={`${d.title} screens`}>
+            {d.screens.map((sc, i) => <img src={sc.src} alt={sc.alt} width="390" height="844" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />)}
+          </div>
+        : d.cover
+          ? <img class:list={['showcase__img', `showcase__img--${d.coverFit}`]} src={d.cover} alt={d.coverAlt ?? ''} />
+          : <Placeholder label={d.coverLabel} ratio="16 / 9" />}
+    </div>
 
-    {d.screens
-      ? <div class="case__cover case__phones rise">{d.screens.map((sc, i) => <img src={sc.src} alt={sc.alt} style={`--k:${i}`} loading={i < 3 ? 'eager' : 'lazy'} />)}</div>
-      : d.cover
-      ? <img class:list={['case__cover', 'case__img', `case__img--${d.coverFit}`, 'rise']} src={d.cover} alt={d.coverAlt ?? ''} />
-      : <Placeholder class="case__cover rise" label={d.coverLabel} ratio="16 / 8" />}
-
-    <div class="prose case__body">
+    <div class="prose body">
       <Content />
     </div>
 
     <nav class="next" aria-label="Next project">
-      <a href={`/work/${next.id}`}>
-        <span class="muted">Next project</span>
-        <span class="next__title">{next.data.title}</span>
+      <p class="flow__h">Next project</p>
+      <a class="next__card" href={`/work/${next.id}`}>
+        <div class="next__media"><ProjectMedia project={next} phones={2} /></div>
+        <div class="next__copy">
+          <span class="next__title">{next.data.title}</span>
+          <span class="next__summary">{next.data.summary}</span>
+        </div>
       </a>
     </nav>
-  </article>
+  </Split>
 </Base>
 
 <style>
-  .case { padding-block: clamp(2rem, 6vw, 4rem) clamp(4rem, 10vw, 7rem); }
-  .back { display: inline-block; margin-bottom: 2.5rem; color: var(--mist); text-decoration: none; }
+  .back { display: inline-flex; align-items: center; min-height: 36px; color: var(--mist); text-decoration: none; font-size: 0.9375rem; }
   .back::before { content: '←'; display: inline-block; margin-right: 0.5rem; transition: transform 200ms var(--ease); }
+  .back:hover { color: var(--ink); }
   .back:hover::before { transform: translateX(-4px); }
 
-  .case__head { display: grid; gap: 1.25rem; max-width: 48rem; }
-  .case__title { font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.02; letter-spacing: -0.055em; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+  .tag { font-size: var(--step--1); font-weight: 700; color: var(--forest); background: var(--mint); padding: 0.05rem 0.6rem; border-radius: 999px; }
+
   .tldr {
-    max-width: 40em; margin: 0.25rem 0 0; padding: 1rem 1.25rem;
-    font-size: 1.05rem; line-height: 1.65; color: var(--ink);
+    max-width: 30rem; padding: 0.9rem 1.1rem;
+    font-size: 0.9375rem; line-height: 1.6; color: var(--ink);
     background: var(--white); border: 1px solid var(--line); border-left: 3px solid var(--blaze); border-radius: 12px;
   }
-  .tldr strong { margin-right: 0.4rem; color: var(--blaze); }
-  .case__origin { font-size: var(--step--1); color: var(--reed); }
-  .case__links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem; }
+  .tldr strong { margin-right: 0.35rem; color: var(--blaze); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .actions .btn { padding: 0.6rem 1.1rem; }
 
-  .facts {
-    display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 1.5rem;
-    margin: clamp(2.5rem, 6vw, 4rem) 0 2rem; padding: 1.5rem;
-    background: var(--white);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-  }
-  .facts dt { font-size: var(--step--1); color: var(--mist); margin-bottom: 0.35rem; }
+  .facts { display: grid; gap: 0.9rem; margin: 0.5rem 0 0; max-width: 30rem; }
+  .facts dt { font-size: var(--step--1); color: var(--mist); margin-bottom: 0.2rem; }
   .facts dd { margin: 0; font-weight: 700; font-size: 0.9375rem; }
+  .facts .tags li { font-weight: 400; }
+  .origin { font-size: var(--step--1); color: var(--reed); max-width: 30rem; }
 
-  .case__body { margin-top: clamp(2.5rem, 6vw, 4rem); }
-  .case__img { width: 100%; max-height: 560px; object-fit: contain; padding: 2.5rem 0; background: var(--tint); border-radius: 14px; }
-  .case__img--cover { object-fit: cover; padding: 0; aspect-ratio: 16 / 8; }
-  .case__phones {
+  .showcase { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--tint); }
+  .showcase__phones {
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: clamp(0.75rem, 2vw, 1.25rem);
-    padding: clamp(1.25rem, 3vw, 2.25rem); background: var(--mint); border-radius: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: clamp(1.25rem, 3vw, 2rem); overflow-x: auto; scroll-snap-type: x mandatory;
+    background: radial-gradient(110% 90% at 50% 0%, #24412e, var(--mint) 70%);
   }
-  .case__phones img {
-    width: 100%; height: auto; display: block; border-radius: 20px; border: 3px solid #0d1110; scroll-snap-align: start;
-    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7); animation: rise 700ms var(--ease-out) both; animation-delay: calc(var(--k) * 70ms + 200ms);
+  .showcase__phones img { width: 100%; height: auto; border-radius: 18px; border: 3px solid #0d1110; scroll-snap-align: start; box-shadow: 0 16px 34px -16px rgb(0 0 0 / 0.7); }
+  .showcase__img { width: 100%; height: auto; max-height: 560px; object-fit: contain; padding: 2rem; }
+  .showcase__img--cover { object-fit: cover; padding: 0; aspect-ratio: 16 / 9; max-height: none; }
+  .showcase :global(.ph) { border-radius: 0; }
+
+  .body { margin-top: clamp(2rem, 5vw, 3rem); }
+  .body :global(figure) { margin-inline: 0 !important; }
+  .body :global(figcaption) { margin-inline: 0 !important; }
+
+  .next { margin-top: clamp(3.5rem, 8vw, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); }
+  .next__card {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); overflow: hidden;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--white); text-decoration: none; color: inherit;
+    transition: border-color 250ms, transform 300ms var(--ease-out);
   }
+  .next__card:hover { border-color: var(--fern); transform: translateY(-2px); color: inherit; }
+  .next__media { height: 200px; }
+  .next__media :global(.media) { border: 0; border-radius: 0; min-height: 0; }
+  .next__copy { display: grid; gap: 0.5rem; align-content: center; padding: 1.25rem 1.5rem; }
+  .next__title { font-size: var(--step-2); font-weight: 700; letter-spacing: -0.03em; }
+  .next__title::after { content: ' →'; color: var(--blaze); }
+  .next__summary { color: var(--ink-2); font-size: 0.9375rem; }
 
-  .next { margin-top: clamp(4rem, 10vw, 6rem); border-top: 1px solid var(--line); }
-  .next a { display: grid; gap: 0.3rem; padding-top: 2rem; text-decoration: none; }
-  .next__title { font-size: var(--step-3); font-weight: 700; letter-spacing: -0.04em; transition: color 160ms; }
-  .next a:hover .next__title { color: var(--blaze-dk); }
-
-  @media (max-width: 720px) {
-    .facts { grid-template-columns: 1fr; }
+  @media (max-width: 560px) {
+    .next__card { grid-template-columns: 1fr; }
   }
 </style>

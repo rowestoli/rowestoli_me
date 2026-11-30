@@ -2,17 +2,14 @@
 import { ClientRouter } from 'astro:transitions';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import PreviewBar from '../components/next/PreviewBar.astro';
 import { site } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
   title?: string;
   description?: string;
-  /** Path prefix for the redesign preview ('/next'): its header links stay inside the preview, and it isn't indexed. */
-  base?: string;
 }
-const { title, description = site.description, base = '' } = Astro.props;
+const { title, description = site.description } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -24,7 +21,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    {base && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#121614" />
@@ -40,8 +36,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Nav base={base} />
-    {base && <PreviewBar />}
+    <Nav />
     <main id="main" transition:animate="fade">
       <slot />
     </main>

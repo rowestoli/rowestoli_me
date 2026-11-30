@@ -2,22 +2,17 @@
 import PixelDuck from './PixelDuck.astro';
 import { site } from '../data/site';
 
-interface Props {
-  /** Path prefix for the redesign preview ('/next'); empty for the live site. */
-  base?: string;
-}
-const { base = '' } = Astro.props;
-const home = base || '/';
+const home = '/';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const links = [
   { href: home, label: 'Home' },
-  { href: `${base}/work`, label: 'Work' },
-  { href: `${base}/personal`, label: 'Personal' },
+  { href: '/work', label: 'Work' },
+  { href: '/personal', label: 'Personal' },
 ];
 const isActive = (href: string) => (href === home ? path === home : path.startsWith(href));
 ---
 
-<header class="nav" transition:persist={`nav${base}`}>
+<header class="nav" transition:persist="nav">
   <div class="wrap nav__inner">
     <a class="nav__brand" href={home} aria-label={`${site.name}, home`}>
       <PixelDuck variant="head" class="nav__duck" />
@@ -33,7 +28,7 @@ const isActive = (href: string) => (href === home ? path === home : path.startsW
             </a>
           </li>
         ))}
-        <li><a class="nav__cta" href={`${base}/#contact`}>Contact</a></li>
+        <li><a class="nav__cta" href="/#contact">Contact</a></li>
       </ul>
     </nav>
   </div>

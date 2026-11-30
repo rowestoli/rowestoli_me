@@ -1,114 +1,56 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { categoryLabels } from '../data/site';
-import Placeholder from './Placeholder.astro';
+/** A project card for the redesign: its screens or cover on top, then category, status, dates, name, summary, role and links. */
+import type { Project } from '../data/home';
+import { primaryLink, isLive, category } from '../data/home';
+import ProjectMedia from './ProjectMedia.astro';
 
 interface Props {
-  project: CollectionEntry<'projects'>;
-  index?: number;
+  project: Project;
+  eager?: boolean;
 }
-const { project, index = 0 } = Astro.props;
-const d = project.data;
-const live = d.status.startsWith('Live');
+const { project: p, eager = false } = Astro.props;
+const d = p.data;
+const cta = primaryLink(p);
+const href = `/work/${p.id}`;
 ---
 
-<li
-  class:list={['card', 'rise', d.wide && 'card--wide']}
-  data-category={d.category}
-  style={`--i: ${index}; view-transition-name: card-${project.id}`}
->
-  <a href={`/work/${project.id}`} class="card__link">
-    <div class:list={['card__preview', d.phones && 'card__preview--phones']} data-tilt>
-      {d.phones
-        ? Array.from({ length: d.phones }, (_, i) => d.screens?.[i]
-            ? <img class="ph phone" src={d.screens[i].src} alt={d.screens[i].alt} loading="lazy" decoding="async" />
-            : <Placeholder label={`${d.title} screen ${i + 1} here`} ratio="9 / 19" />)
-        : d.cover
-          ? <img class:list={['card__img', `card__img--${d.coverFit}`]} src={d.cover} alt={d.coverAlt ?? ''} loading="lazy" decoding="async" />
-          : <Placeholder label={d.coverLabel} />}
-    </div>
-    <div class="card__body">
-      <div class="card__meta">
-        <span class="card__cat">{categoryLabels[d.category]}</span>
-        <span class="status" data-live={live ? '' : undefined}>{d.status}</span>
-      </div>
-      <h3 class="card__title" transition:name={`title-${project.id}`}>{d.title}</h3>
-      <p class="card__summary">{d.summary}</p>
-    </div>
+<li class="pcard" data-category={d.category} style={`view-transition-name: pcard-${p.id}`}>
+  <a class="pcard__media" href={href} tabindex="-1" aria-hidden="true">
+    <ProjectMedia project={p} eager={eager} />
   </a>
+  <div class="pcard__body">
+    <div class="pcard__meta">
+      <span class="pcard__tag">{category(p)}</span>
+      <span class="status" data-live={isLive(p) ? '' : undefined}>{d.status}</span>
+      <span class="muted">{d.timeline}</span>
+    </div>
+    <h3><a href={href}>{d.title}</a></h3>
+    <p class="pcard__summary">{d.summary}</p>
+    <p class="pcard__role muted">{d.role}</p>
+    <div class="pcard__links">
+      <a href={href}>Case study</a>
+      {cta && <a class="pcard__ext" href={cta.href}>{cta.label}</a>}
+    </div>
+  </div>
 </li>
 
 <style>
-  .card { list-style: none; grid-column: span 2; min-width: 0; }
-  .card--wide { grid-column: span 4; }
-  .card[hidden] { display: none; }
-
-  .card__link { display: grid; gap: 1rem; align-content: start; text-decoration: none; color: inherit; }
-  .card__link:hover { color: inherit; }
-
-  /* Every preview in a row shares one height, so wide and narrow cards line up.
-     On hover the preview tilts toward the cursor and catches a soft highlight (interactions.ts). */
-  .card__preview {
-    --rx: 0deg; --ry: 0deg; --lift: 0px; --mx: 50%; --my: 50%;
-    position: relative;
-    height: clamp(200px, 21vw, 290px);
-    overflow: hidden;
-    border-radius: 14px;
-    background: var(--tint);
-    transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
-    transition: transform 600ms var(--ease-out), box-shadow 400ms var(--ease-out);
-  }
-  .card__preview.is-tilting { transition: transform 120ms linear, box-shadow 400ms var(--ease-out); }
-  .card__preview::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(420px circle at var(--mx) var(--my), rgb(255 255 255 / 0.09), transparent 45%);
-    opacity: 0; transition: opacity 300ms;
-  }
-  .card__preview :global(.ph), .card__img { border-radius: 0; transition: transform 700ms var(--ease-out); }
-  .card__img { width: 100%; height: 100%; object-fit: contain; padding: 4% 0; background: var(--tint); }
-  .card__img--cover { object-fit: cover; padding: 0; }
-  .card__preview:not(.card__preview--phones) :global(.ph) { aspect-ratio: auto !important; height: 100%; }
-  .card__preview--phones {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(0.5rem, 2vw, 1.25rem);
-    padding: clamp(1rem, 3vw, 1.75rem) clamp(1rem, 4vw, 3rem) 0;
-    background: var(--mint);
-    align-items: start;
-  }
-  .card__preview--phones :global(.ph) { border-radius: 16px; background: var(--white); }
-  .card__preview--phones .phone { display: block; width: 100%; height: auto; border-radius: 18px; border: 3px solid #0d1110; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7); transition: transform 500ms var(--ease-out); }
-  .card__preview--phones :global(.ph:nth-child(2)) { margin-top: -0.6rem; }
-
-  .card__link:hover .card__preview,
-  .card__link:focus-visible .card__preview {
-    --lift: -6px;
-    box-shadow: 0 22px 44px -20px var(--shadow);
-  }
-  .card__link:hover .card__preview::after { opacity: 1; }
-  .card__link:hover .card__preview:not(.card__preview--phones) :global(.ph),
-  .card__link:hover .card__img { transform: scale(1.04); }
-  .card__link:hover .card__preview--phones :global(.ph) { transform: translateY(-8px); }
-  .card__link:hover .card__preview--phones :global(.ph:nth-child(2)) { transform: translateY(-14px); transition-delay: 40ms; }
-  .card__link:hover .card__preview--phones :global(.ph:nth-child(3)) { transition-delay: 80ms; }
-
-  .card__body { display: grid; gap: 0.45rem; }
-  .card__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
-  .card__cat {
-    font-size: var(--step--1); font-weight: 700; color: var(--forest);
-    background: var(--mint); padding: 0.05rem 0.6rem; border-radius: 999px;
-  }
-  .card__title { font-size: var(--step-1); width: fit-content; background: linear-gradient(var(--blaze), var(--blaze)) left bottom / 0 2px no-repeat; transition: background-size 400ms var(--ease-out); }
-  .card__link:hover .card__title { background-size: 100% 2px; }
-  .card__summary {
-    color: var(--ink-2); font-size: 0.9375rem; line-height: 1.6;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .card--wide .card__title { font-size: var(--step-2); }
-
-  @media (max-width: 860px) {
-    .card, .card--wide { grid-column: span 6; }
-  }
-  @media (min-width: 861px) and (max-width: 1060px) {
-    .card { grid-column: span 3; }
-    .card--wide { grid-column: span 6; }
-  }
+  .pcard { list-style: none; display: grid; border: 1px solid var(--line); border-radius: 16px; background: var(--white); overflow: hidden; transition: border-color 250ms, transform 300ms var(--ease-out); }
+  .pcard[hidden] { display: none; }
+  .pcard:hover { border-color: var(--fern); transform: translateY(-2px); }
+  .pcard__media { display: block; height: clamp(220px, 22vw, 300px); }
+  .pcard__media { overflow: hidden; }
+  .pcard__media :global(.media) { border: 0; border-radius: 0; min-height: 0; }
+  .pcard:hover :global(.media__img) { transform: scale(1.03); }
+  .pcard__body { display: grid; gap: 0.6rem; padding: 1.25rem 1.4rem 1.4rem; }
+  .pcard__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; font-size: var(--step--1); }
+  .pcard__tag { font-weight: 700; color: var(--forest); background: var(--mint); padding: 0.05rem 0.6rem; border-radius: 999px; }
+  h3 { font-size: var(--step-2); letter-spacing: -0.03em; }
+  h3 a { text-decoration: none; }
+  .pcard__summary { color: var(--ink-2); font-size: 0.9375rem; }
+  .pcard__role { font-size: var(--step--1); }
+  .pcard__links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-weight: 700; font-size: 0.9375rem; }
+  .pcard__links a::after { content: ' →'; color: var(--blaze); }
+  .pcard__ext { color: var(--ink-2); }
+  @media (prefers-reduced-motion: reduce) { .pcard:hover { transform: none; } }
 </style>
