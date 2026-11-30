@@ -5,6 +5,7 @@ import PixelDuck from '../../components/PixelDuck.astro';
 import Photo from '../../components/Photo.astro';
 import ProjectMedia from '../../components/ProjectMedia.astro';
 import MockupBar from '../../components/MockupBar.astro';
+import BrandIcon from '../../components/BrandIcon.astro';
 import { site, experience } from '../../data/site';
 import { photo } from '../../data/photos';
 import { loadProjects, primaryLink, isLive, category } from '../../data/home';
@@ -38,8 +39,8 @@ const sections = [
         <p class="side__meta muted">Brown University, Class of 2027. Computer Science and Business Economics. San Francisco Bay Area.</p>
         <ul class="side__links">
           <li><a class="btn" href={`mailto:${site.email}`}>Email me</a></li>
-          <li><a class="btn btn--ghost" href={site.linkedin}>LinkedIn</a></li>
-          <li><a class="btn btn--ghost" href={site.github}>GitHub</a></li>
+          <li><a class="btn btn--ghost" href={site.linkedin}><BrandIcon name="linkedin" />LinkedIn</a></li>
+          <li><a class="btn btn--ghost" href={site.github}><BrandIcon name="github" />GitHub</a></li>
         </ul>
       </div>
     </aside>

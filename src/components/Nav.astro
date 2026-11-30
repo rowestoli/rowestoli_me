@@ -86,8 +86,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
   .nav__indicator:global(.is-ready) { transition: transform 500ms var(--ease-out), width 500ms var(--ease-out), opacity 200ms; }
   .nav__links a { position: relative; text-decoration: none; padding: 0.4rem 0.3rem; color: var(--mist); font-size: 0.9375rem; }
   .nav__links a:hover, .nav__links a[aria-current='page'] { color: var(--ink); }
-  .nav__cta { color: var(--ink) !important; border: 1.5px solid var(--ink); border-radius: 999px; padding: 0.35rem 0.9rem !important; }
-  .nav__cta:hover { background: var(--ink); color: var(--on-ink) !important; }
+  .nav__cta { color: var(--on-ink) !important; background: var(--blaze); border: 1.5px solid var(--blaze); border-radius: 999px; padding: 0.35rem 0.9rem !important; font-weight: 700; transition: background-color 200ms, border-color 200ms; }
+  .nav__cta:hover { background: var(--blaze-dk); border-color: var(--blaze-dk); color: var(--on-ink) !important; }
   @media (max-width: 560px) {
     .nav__brand span { display: none; }
     .nav__cta { display: none; }
