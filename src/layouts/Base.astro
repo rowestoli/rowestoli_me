@@ -8,10 +8,10 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
-  /** Hide the site header (the home page's left column already holds the name and contact links). */
-  hideNav?: boolean;
+  /** Hide the header's duck and name (the home page's left column already shows them); the tabs stay. */
+  hideBrand?: boolean;
 }
-const { title, description = site.description, hideNav = false } = Astro.props;
+const { title, description = site.description, hideBrand = false } = Astro.props;
 const fullTitle = title ? `${title} — ${site.name}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -36,9 +36,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     <ClientRouter />
   </head>
-  <body class:list={[hideNav && 'no-nav']}>
+  <body class:list={[hideBrand && 'no-brand']}>
     <a class="skip" href="#main">Skip to content</a>
-    {!hideNav && <Nav />}
+    <Nav />
     <main id="main" transition:animate="fade">
       <slot />
     </main>
